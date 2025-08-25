@@ -1,0 +1,43 @@
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: development
+    container_name: minio-console
+    # env_file:
+    #   - .env
+    user: node
+    tty: true
+    stdin_open: true
+    working_dir: /app
+    ports:
+      - "${BACKEND_PORT_EXTERNAL:-3000}:${BACKEND_PORT:-3000}"
+      - "${FRONTEND_PORT_EXTERNAL:-5173}:${VIRTUAL_PORT:-5173}"
+      - "9229:9229"
+    volumes:
+      - ../:/app
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - MINIO_ENDPOINT=${MINIO_ENDPOINT:-localhost}
+      - MINIO_PORT=${MINIO_PORT:-9000}
+      - MINIO_PATH_STYLE=${MINIO_PATH_STYLE:-false}
+      - MINIO_USE_SSL=${MINIO_USE_SSL:-false}
+      - FRONTEND_PORT=${VIRTUAL_PORT:-5173}
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:3000/api}
+      - JWT_SECRET=${JWT_SECRET:-jwt-secret}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-7200}
+      - BACKEND_PORT=${BACKEND_PORT:-3000}
+      - FRONTEND_URL=${FRONTEND_URL:-http://localhost:5173}
+      - RATE_LIMIT_WINDOW=${RATE_LIMIT_WINDOW:-15}
+      - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-100}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.frontend.rule=Host:${VIRTUAL_HOST}"
+      - "traefik.docker.network=${PROXY_NETWORK}"
+      - "traefik.port=${VIRTUAL_PORT:-5173}"
+
+networks:
+  default:
+    external: true
+    name: ${PROXY_NETWORK}

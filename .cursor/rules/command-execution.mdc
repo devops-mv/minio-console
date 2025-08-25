@@ -1,0 +1,12 @@
+---
+description:
+globs:
+alwaysApply: true
+---
+
+- execute command in container using `docker exec minio-console npm` etc
+- monorepo workspace config on root package.json file
+- assume that the backend and frontend services are always running
+- do not use mc command and use minioAdminService.ts or minioService to communicate with the minio server
+
+@package.json
