@@ -1,11 +1,9 @@
 import winston from 'winston';
-import chalk from 'chalk';
 
 const logFormat = winston.format.combine(
   winston.format.timestamp(),
   winston.format.errors({ stack: true }),
   winston.format.json()
-  // winston.format.colorize()
 );
 
 export const logger = winston.createLogger({
@@ -18,7 +16,7 @@ export const logger = winston.createLogger({
   ],
 });
 
-// Custom format for console with red metadata
+// Custom format for console with simple formatting
 const consoleFormat = winston.format.printf(({ level, message, timestamp, service, ...meta }) => {
   const metaString = Object.keys(meta).length > 0 ? JSON.stringify(meta) : '';
   
@@ -31,9 +29,7 @@ const consoleFormat = winston.format.printf(({ level, message, timestamp, servic
     second: '2-digit',
   });
   
-  const timestampString = chalk.blue(formattedTime);
-  const serviceString = chalk.magenta(service);
-  return `${timestampString} ${serviceString} ${level}: ${message} ${metaString}`;
+  return `${formattedTime} ${service} ${level}: ${message} ${metaString}`;
 });
 
 // If we're not in production, log to the console with a custom format
